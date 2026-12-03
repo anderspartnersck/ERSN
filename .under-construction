@@ -1,0 +1,6 @@
+Joe 3 Dec 2026: pulled back to local builds, UNDER CONSTRUCTION. A pre-commit hook refuses anything but the placeholder (REOPEN=1 on Joe's word only).
+allow: index.html
+allow: 404.html
+allow: README.md
+allow: .under-construction
+allow: .nojekyll
