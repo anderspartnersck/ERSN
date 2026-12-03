@@ -187,7 +187,9 @@
     // it costs 1 Trust at 4p+. Danny's DOUGHMINATION gift grows with the table (5 Juice at 5p, 6 at 6p: the 5–6p spread, Q799a).
     gMarkRally: 1, gMarkRallyTax: true, charMark: 5,
     gVondaAlibi: { byPlayers: { 2: 2, 3: 2, default: 1 } },
-    gDannyGift: { byPlayers: { 5: 5, 6: 6, default: 4 } },
+    gDannyGift: { byPlayers: { 5: 5, 6: 6, default: 4 } },    // ── 1202 Joe's Q2 + Q4 (PC 88/188 batteries): A1 BURY costs the burier no Risk · B1 a missed climb in the tower is free at
+    // every count · Benny's bot waits for the SUBPOENA at 6p only (B1 alone left Benny 6p at 0.72; PC 192 20k: waiting at 5p too overshot him to 1.18).
+    buryNoRisk: true, climbFree: true, botBennyWait: { byPlayers: { 6: true, default: false } },
   });
   // Benchmark CARD OVERRIDES — same card name, sharper job (effect + on-card text). Read only when
   // edition==='benchmark'; Classic never sees these. fx swaps route through resolve_card; text feeds the UI.
@@ -608,7 +610,15 @@
         if (Object.values(this.rules).some(v => v && typeof v === 'object' && v.byPlayers)) this.rules = Object.assign({}, this.rules);   // never write into EDITIONS
         for (const k of Object.keys(this.rules)) { const v = this.rules[k];
           if (v && typeof v === 'object' && v.byPlayers) this.rules[k] = (np in v.byPlayers) ? v.byPlayers[np] : v.byPlayers.default; } }
-      this.track = this.rules.printedTrack ? TRACKS.printed : TRACKS.golden;   // the loop this game is played on
+      // 1201 PC order 188 — Fable's two Task 1 proposals as SWITCHES, both OFF by default (absent = off: nothing here runs at
+      // defaults, so the shipped game is byte-identical). Joe decides adoption (Q2 / Q4). Byplayers-scalable like any knob.
+      //   buryNoRisk (A1, Q2): BURY THE FILE no longer costs the burier +1 Risk (secBury 2 -> 1). The Global SEC +1 stays.
+      //   climbFree  (B1, Q4, E-4012): a missed climb in the tower costs no Risk at EVERY player count (levelsClimbRisk -> false;
+      //              today it is already free at 2–4p, so only 5–6p change).
+      // Page: ?ro={"buryNoRisk":1} / ?ro={"climbFree":1} (or both).
+      if (this.rules.buryNoRisk && this.rules.secBury >= 2) this.rules = Object.assign({}, this.rules, { secBury: 1 });
+      if (this.rules.climbFree && this.rules.levelsClimbRisk !== false) this.rules = Object.assign({}, this.rules, { levelsClimbRisk: false });
+      this.track =this.rules.printedTrack ? TRACKS.printed : TRACKS.golden;   // the loop this game is played on
       this.loglines = [];
       this.events = [];          // structured events for the UI animator
       const chosenDefs = opts.characters
